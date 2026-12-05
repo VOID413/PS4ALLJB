@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>wobkot</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: Tahoma, Arial, sans-serif;
+        background: #121316;
+        color: #e4e6eb;
+      }
+      .hidden { display: none !important; }
+      .box {
+        max-width: 720px;
+        margin: 0 auto;
+        background: #1a1c21;
+        border: 1px solid #2c303a;
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .title { margin: 0; font-size: 18px; }
+      .status { font-size: 13px; color: #9aa0ac; }
+      .info { margin: 0 0 12px; font-size: 13px; color: #9aa0ac; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+      button {
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: 1px solid #343946;
+        background: #252830;
+        color: #e4e6eb;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      #pslogo, .btn-primary { background: #3b5bdb; border-color: #3b5bdb; color: #fff; }
+      .btn-danger { background: #c92a2a; border-color: #c92a2a; color: #fff; }
+      label.chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid #343946;
+        background: #252830;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #DebugConsole {
+        margin: 0;
+        padding: 12px;
+        min-height: 180px;
+        max-height: 280px;
+        overflow: auto;
+        background: #0d0e11;
+        border: 1px solid #262932;
+        border-radius: 6px;
+      }
+      #console {
+        margin: 0;
+        color: #cfd3dc;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        direction: ltr;
+        text-align: left;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .drawer {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #262932;
+      }
+      .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      .tabs button.active { background: #3b5bdb; border-color: #3b5bdb; color: #fff; }
+      .popup-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .popup-card {
+        background: #1a1c21;
+        border: 1px solid #343946;
+        border-radius: 8px;
+        padding: 16px;
+        width: 100%;
+        max-width: 460px;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+      .popup-card h2 { margin: 0 0 10px; font-size: 16px; }
+      .popup-card h3 { margin: 12px 0 6px; font-size: 13px; color: #9aa0ac; }
+      .group-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+      .group-wrap label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        background: #252830;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      .group-wrap label p, .group-wrap label pre { margin: 0; font-family: inherit; }
+      input[type="text"], select {
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #343946;
+        background: #121316;
+        color: #e4e6eb;
+        font-size: 12px;
+      }
+    </style>
+    <link rel="stylesheet" href="./includes/css/style.css">
+    <script>
+      var rtlLangs = ["ar", "fa"];
+      var savedLang = localStorage.getItem('language');
+      document.dir = (savedLang && rtlLangs.indexOf(savedLang) === -1) ? "ltr" : "rtl";
+
+      var goToHttps = localStorage.getItem("dontHTTPS") != "1";
+      var isThisPS4 = navigator.userAgent.indexOf("PlayStation 4") !== -1;
+      var isLocalServer = /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(window.location.hostname);
+      var isCurrentHTTPS = window.location.protocol === 'https:';
+      if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
+        if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http instead? (recommended)")) {
+          window.abortLoading = true;
+          window.location.href = "http://webkitty.arabpixel.net";
+        } else {
+          localStorage.setItem("dontHTTPS", "1");
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="mainContainer">
+      <div class="box">
+        <!-- الشريط العلوي: الاسم + الحالة -->
+        <div class="top">
+          <h1 class="title">wobkot</h1>
+          <span id="state" class="status">جاهز</span>
+        </div>
+
+        <!-- سطر المعلومات المختصر -->
+        <p class="info">
+          <span id="PS4FW">-</span> | <span id="exploitChainLabel">-</span> — <span id="click-to-start-text">جاهز للتشغيل</span>
+        </p>
+
+        <!-- صف الأزرار الواحد (نفس شكل الواجهة الخفيفة) -->
+        <div class="actions" id="choosejb-initial">
+          <button id="pslogo" type="button">
+            <span id="ps-logo-container">ابدأ</span>
+          </button>
+          <button id="updateCache" type="button">تحديث الكاش</button>
+          <button type="button" onclick="togglePayloadsBox()">Payloads</button>
+          <button type="button" onclick="settingsPopup()" class="settings-btn">الإعدادات</button>
+          <button id="stopAutoJb" type="button" onclick="clearInterval(autoJbInterval);" class="btn-danger hidden">إيقاف التلقائي</button>
+
+          <label id="goldhen-label-initial" class="chip">
+            <input type="radio" name="hen" value="GoldHEN" onchange="saveJbFlavor(this.name, this.value)" />
+            <span>GoldHEN</span>
+          </label>
+          <label id="PS4HEN-label-initial" class="chip">
+            <input type="radio" name="hen" value="PS4HEN" onchange="saveJbFlavor(this.name, this.value)" />
+            <span>PS4HEN</span>
+          </label>
+          <label id="nexHEN-label-initial" class="chip hidden">
+            <input type="radio" name="hen" value="nexHEN" onchange="saveJbFlavor(this.name, this.value)" />
+            <span>nexHEN</span>
+          </label>
+        </div>
+
+        <!-- صندوق السجل مباشرة تحت الأزرار -->
+        <div id="DebugConsole">
+          <pre id="console">--</pre>
+        </div>
+
+        <!-- قسم Payloads مخفي افتراضياً لتخفيف الواجهة ويُفتح عند الحاجة -->
+        <div id="payloadsDrawer" class="drawer hidden">
+          <div class="top" style="margin-bottom:8px;">
+            <span id="payloads-section-title" class="status">Payloads</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="ps4IpInput" class="hidden" placeholder="PS4 IP Address" />
+              <select id="ps4FwSelect" class="hidden">
+                <option selected hidden>PS4 FW</option>
+                <option value="4.50">4.50</option>
+                <option value="4.55">4.55</option>
+                <option value="4.70">4.70</option>
+                <option value="4.71">4.71</option>
+                <option value="4.72">4.72</option>
+                <option value="4.73">4.73</option>
+                <option value="4.74">4.74</option>
+                <option value="5.00">5.00</option>
+                <option value="5.01">5.01</option>
+                <option value="5.03">5.03</option>
+                <option value="5.05">5.05</option>
+                <option value="5.07">5.07</option>
+                <option value="5.50">5.50</option>
+                <option value="5.53">5.53</option>
+                <option value="5.55">5.55</option>
+                <option value="5.56">5.56</option>
+                <option value="6.00">6.00</option>
+                <option value="6.02">6.02</option>
+                <option value="6.20">6.20</option>
+                <option value="6.50">6.50</option>
+                <option value="6.51">6.51</option>
+                <option value="6.70">6.70</option>
+                <option value="6.71">6.71</option>
+                <option value="6.72">6.72</option>
+                <option value="7.00">7.00</option>
+                <option value="7.01">7.01</option>
+                <option value="7.02">7.02</option>
+                <option value="7.50">7.50</option>
+                <option value="7.51">7.51</option>
+                <option value="7.55">7.55</option>
+                <option value="8.00">8.00</option>
+                <option value="8.01">8.01</option>
+                <option value="8.03">8.03</option>
+                <option value="8.50">8.50</option>
+                <option value="8.52">8.52</option>
+                <option value="9.00">9.00</option>
+                <option value="9.03">9.03</option>
+                <option value="9.04">9.04</option>
+                <option value="9.50">9.50</option>
+                <option value="9.51">9.51</option>
+                <option value="9.60">9.60</option>
+                <option value="10.00">10.00</option>
+                <option value="10.01">10.01</option>
+                <option value="10.50">10.50</option>
+                <option value="10.70">10.70</option>
+                <option value="10.71">10.71</option>
+                <option value="11.00">11.00</option>
+                <option value="11.02">11.02</option>
+                <option value="11.50">11.50</option>
+                <option value="11.52">11.52</option>
+                <option value="12.00">12.00</option>
+                <option value="12.02">12.02</option>
+                <option value="12.50">12.50</option>
+                <option value="12.52">12.52</option>
+                <option value="13.00">13.00</option>
+                <option value="13.02">13.02</option>
+                <option value="13.04">13.04</option>
+                <option value="13.50">13.50</option>
+                <option value="13.52">13.52</option>
+                <option value="14.00">14.00</option>
+                <option value="14.02">14.02</option>
+              </select>
+              <button id="successRate" type="button" onclick="clearStats()">Success rate</button>
+            </div>
+          </div>
+
+          <div class="tabs" id="default-tab">
+            <button id="tools-tab" type="button" onclick="switchSimpleTab('tools', this)">Tools</button>
+            <button id="homebrew-tab" type="button" onclick="switchSimpleTab('homebrew', this)">Homebrew</button>
+            <button id="linux-tab" type="button" onclick="switchSimpleTab('linux', this)">Linux</button>
+            <button id="advanced-tab" class="hidden" type="button" onclick="switchSimpleTab('advanced', this)">Advanced</button>
+            <button id="custom-tab" class="hidden" type="button" onclick="switchSimpleTab('custom', this)">Custom</button>
+          </div>
+
+          <div id="payloadsGrid">
+            <div id="default-tab-content">
+              <div class="tab-panel" id="tools"></div>
+              <div class="tab-panel hidden" id="homebrew"></div>
+              <div class="tab-panel hidden" id="linux"></div>
+              <div class="tab-panel hidden" id="advanced"></div>
+              <div class="tab-panel hidden" id="custom">
+                <p class="info" id="customPayloadUpload">Upload a custom payload file</p>
+                <div class="actions">
+                  <input type="file" id="customPayloadInput" accept=".bin,.elf" />
+                  <button id="sendCustomPayloadBtn" type="button" class="btn-primary" onclick="Loadpayloads('custom')">إرسال</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- عناصر مخفية مطلوبة لتوافق السكربتات الأصلية بدون استهلاك مساحة على الشاشة -->
+      <div class="hidden">
+        <section id="initial-screen"></section>
+        <section id="exploit-main-screen"></section>
+        <div id="exploitContainer"></div>
+        <div id="exploit-status-panel"></div>
+        <div id="payloadsSection"></div>
+        <div id="henSelection">
+          <label id="goldhen-label-exploit"><input type="radio" name="hen2" value="GoldHEN" onchange="saveJbFlavor(this.name, this.value)" /></label>
+          <label id="PS4HEN-label-exploit"><input type="radio" name="hen2" value="PS4HEN" onchange="saveJbFlavor(this.name, this.value)" /></label>
+          <label id="nexHEN-label-exploit"><input type="radio" name="hen2" value="nexHEN" onchange="saveJbFlavor(this.name, this.value)" /></label>
+          <button id="exploitRun" type="button"></button>
+          <button id="autoJbTempStop" type="button"></button>
+        </div>
+        <a class="secondHostBtn" href="http://webkitty.arabpixel.net/"><button type="button"></button></a>
+      </div>
+    </main>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settings-popup-overlay" class="popup-overlay hidden">
+      <div id="settings-popup" class="popup-card">
+        <h2>الإعدادات</h2>
+
+        <div id="chooseGoldHEN">
+          <h3 id="ghVer">GoldHEN Versions</h3>
+          <div class="group-wrap">
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.14</p><pre id="latestVer"> (Latest)</pre></label>
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.13" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.13</p></label>
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.12" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.12</p></label>
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.10" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.10</p></label>
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.9" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.9</p></label>
+            <label><input type="radio" name="goldhen" value="GHv2.4b18.8" onchange="setGoldHENVer(this.value);" /><p>v2.4b18.8</p></label>
+          </div>
+        </div>
+
+        <div id="chooseExploitChain">
+          <h3 id="exploitChainTitle">Exploit Chain</h3>
+          <div class="group-wrap">
+            <label id="modularLapseExp"><input type="radio" name="exploitChain" value="0" onchange="exploitChain(this.value);" /><p id="modularLapse">PSFree Lapse Modular</p></label>
+            <label id="bundleLapseExp"><input type="radio" name="exploitChain" value="1" onchange="exploitChain(this.value);" /><p id="bundleLapse">PSFree Lapse Bundle</p></label>
+            <label id="badHoistExp"><input type="radio" name="exploitChain" value="2" onchange="exploitChain(this.value);" /><p id="badHoist">BadHoist</p></label>
+            <label id="cssFontFaceNetCtrlExp"><input type="radio" name="exploitChain" value="3" onchange="exploitChain(this.value);" /><p id="cssFontFaceNetCtrl">CSSFontFace Netctrl</p></label>
+            <label id="cssFontFaceLapseExp"><input type="radio" name="exploitChain" value="4" onchange="exploitChain(this.value);" /><p id="cssFontFaceLapse">CSSFontFace Lapse</p></label>
+            <label id="slopKitLapseExp"><input type="radio" name="exploitChain" value="5" onchange="exploitChain(this.value);" /><p id="slopKitLapse">Slopkit Lapse</p></label>
+            <label id="slopKitNetCtrlExp"><input type="radio" name="exploitChain" value="6" onchange="exploitChain(this.value);" /><p id="slopKitNetCtrl">Slopkit Netctrl</p></label>
+            <label id="relapseExp"><input type="radio" name="exploitChain" value="7" onchange="exploitChain(this.value);" /><p id="relapse">Slopkit Relapse</p></label>
+            <label id="bpfDoubleFreeExp"><input type="radio" name="exploitChain" value="8" onchange="exploitChain(this.value);" /><p id="bpfDoubleFree">Bpf Double Free</p></label>
+            <label id="slopkitAfterglowExp"><input type="radio" name="exploitChain" value="9" onchange="exploitChain(this.value);" /><p id="slopkitAfterglow">Slopkit Afterglow</p></label>
+            <label id="wobkotLapseExp"><input type="radio" name="exploitChain" value="10" onchange="exploitChain(this.value);" /><p id="wobkotLapse">Wobkot lapse</p></label>
+            <label id="wobkotAfterglowExp"><input type="radio" name="exploitChain" value="11" onchange="exploitChain(this.value);" /><p id="wobkotAfterglow">Wobkot Afterglow</p></label>
+          </div>
+        </div>
+
+        <div id="advancedPayloads">
+          <h3 id="optionsHeader">Options</h3>
+          <div class="group-wrap">
+            <label><input type="checkbox" id="advancedPayloadsInput" onclick="setAdvancedPayloads(this.checked)" /><p id="showAdvancedPayloads">Show Advanced Payloads</p></label>
+            <label id="autoJbOption"><input type="checkbox" id="autoJb" onclick="setAutoJb(this.checked)" /><p id="autoJbText">Auto Jailbreak</p></label>
+            <div id="autoJbTimer" style="display:flex; gap:6px; align-items:center;">
+              <button type="button" onclick="changeAutoJbTimer('+')">+</button>
+              <span id="autoJbTimerTextWrapper"><span id="autoJbTimerText">-</span>s</span>
+              <button type="button" onclick="changeAutoJbTimer('-')">-</button>
+            </div>
+            <label id="autoJbContainer"><input type="checkbox" id="autoJbRetry" onclick="setAutoJbRetry(this.checked)" /><p id="autoJbRetryText">Auto-Retry Jailbreak</p></label>
+            <label id="reloadAfterJb"><input type="checkbox" id="reloadAfterJbInput" onclick="setReloadAfterJb(this.checked)" /><p id="reloadAfterJbText">Reload After Jailbreak</p></label>
+            <label id="bareboneJBOption"><input type="checkbox" id="bareboneJBInput" onclick="setBareboneJB(this.checked)" /><p id="bareboneJB">Barebone Experience</p></label>
+          </div>
+        </div>
+
+        <div id="chooselang">
+          <h3>Language</h3>
+          <div class="group-wrap">
+            <label><input type="radio" name="language" value="ar" onchange="saveLanguage(this.value);" /><p>العربية</p></label>
+            <label><input type="radio" name="language" value="en" onchange="saveLanguage(this.value);" /><p>English</p></label>
+            <label><input type="radio" name="language" value="fa" onchange="saveLanguage(this.value);" /><p>فارسی</p></label>
+            <label><input type="radio" name="language" value="ru" onchange="saveLanguage(this.value);" /><p>Русский</p></label>
+            <label><input type="radio" name="language" value="es" onchange="saveLanguage(this.value);" /><p>Español</p></label>
+            <label><input type="radio" name="language" value="tr" onchange="saveLanguage(this.value);" /><p>Türkçe</p></label>
+            <label><input type="radio" name="language" value="de" onchange="saveLanguage(this.value);" /><p>Deutsch</p></label>
+            <label><input type="radio" name="language" value="zh-cn" onchange="saveLanguage(this.value);" /><p>简体中文</p></label>
+            <label><input type="radio" name="language" value="pt-br" onchange="saveLanguage(this.value);" /><p>Português</p></label>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top:12px;">
+          <button type="button" onclick="ipGuess()" id="scanPayLoader" class="hidden">Scan PayLoader</button>
+          <button type="button" onclick="shutdownServer()" id="shutdownServerBtn" class="btn-danger hidden">Shutdown Server</button>
+          <button type="button" onclick="settingsPopup()" id="close-settings" class="btn-primary" style="width:100%;">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نوافذ إضافية متوافقة -->
+    <div id="theme-popup-overlay" class="popup-overlay hidden"><div id="theme-popup" class="popup-card"><button type="button" onclick="themePopup()" id="close-theme" class="btn-primary" style="width:100%;">إغلاق</button></div></div>
+    <div id="about-popup-overlay" class="popup-overlay hidden"><div id="about-popup" class="popup-card"><button type="button" onclick="aboutPopup()" id="close-about" class="btn-primary" style="width:100%;">إغلاق</button></div></div>
+    <div id="choose-fanThreshold-overlay" class="popup-overlay hidden">
+      <div id="choose-fanThreshold" class="popup-card">
+        <h2>Fan Threshold</h2>
+        <div class="actions">
+          <button type="button" id="60" onclick="loadFanThreshold(this.id);">60°C</button>
+          <button type="button" id="70" onclick="loadFanThreshold(this.id);">70°C</button>
+          <button type="button" id="80" onclick="loadFanThreshold(this.id);">80°C</button>
+          <button type="button" id="85" onclick="loadFanThreshold(this.id);">85°C</button>
+        </div>
+        <button type="button" onclick="chooseFanThreshold()" id="close-fanChoose" class="btn-primary" style="width:100%;">إغلاق</button>
+      </div>
+    </div>
+
+    <script>
+      function togglePayloadsBox() {
+        var drawer = document.getElementById('payloadsDrawer');
+        if (drawer) drawer.classList.toggle('hidden');
+      }
+
+      function switchSimpleTab(tabId, btnEl) {
+        var panels = document.querySelectorAll('#default-tab-content .tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.add('hidden');
+        }
+        var target = document.getElementById(tabId);
+        if (target) target.classList.remove('hidden');
+
+        var btns = document.querySelectorAll('#default-tab button');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.remove('active');
+        }
+        if (btnEl) btnEl.classList.add('active');
+      }
+
+      function reportGlobalError(title, details) {
+        var errorConsole = document.getElementById('console');
+        if (!errorConsole) return;
+        if (errorConsole.textContent.trim() === '--') {
+          errorConsole.textContent = '';
+        }
+        errorConsole.textContent += title + '\n' + details + '\n\n';
+        var consolePanel = document.getElementById('DebugConsole');
+        if (consolePanel) consolePanel.scrollTop = consolePanel.scrollHeight;
+      }
+
+      window.onerror = function (msg, url, lineno, colno, error) {
+        var stack = error && error.stack ? error.stack : 'No stack trace';
+        var details = 'URL: ' + url + '\nLine: ' + lineno + ', Col: ' + colno + '\n\n' + stack;
+        reportGlobalError('Error: ' + msg, details);
+        return true;
+      };
+
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason;
+        var msg = reason instanceof Error ? reason.message + '\n\nStack:\n' + reason.stack : String(reason);
+        reportGlobalError('Unhandled Promise Rejection:', msg);
+      });
+
+      var ua = navigator.userAgent;
+      var isPS4 = ua.indexOf("PlayStation 4") !== -1;
+      var is67x = ((ua.indexOf(" 6.70") !== -1) || (ua.indexOf(" 6.71") !== -1) || (ua.indexOf(" 6.72") !== -1));
+      window.entrypoint672_result = 0;
+      window.exploitsetup672_result = 0;
+
+      var jailbreakNow = sessionStorage.getItem("jailbreakNow") != null;
+      if (isPS4 && is67x && jailbreakNow) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', './src/badhoist/672entrypoint.js', false);
+          xhr.send('');
+          if (xhr.status === 200) {
+            eval.call(top.window, xhr.responseText);
+          }
+        } catch (e) {
+          console.error("Early entrypoint hook failed: " + e.message);
+        }
+      }
+    </script>
+
+    <!-- ملفات السكربت الأساسية والكاش -->
+    <script src="./includes/js/storage.js"></script>
+    <script src="./includes/js/testMode.js"></script>
+    <script src="./includes/js/firmware.js"></script>
+    <script src="./includes/js/utilities.js"></script>
+    <script src="./includes/js/HENs.js"></script>
+    <script src="./includes/js/checkFw.js"></script>
+    <script id="main-logic-loader">
+      (function () {
+        var isModern = 'noModule' in document.createElement('script');
+        var scriptPath = isModern ? './includes/js/jailbreak.js' : './includes/js/jailbreak-legacy.js';
+        document.write('<script src="' + scriptPath + '"><\/script>');
+      })();
+    </script>
+    <script src="./includes/js/initial.js"></script>
+    <script src="./includes/js/cache.js"></script>
+    <script src="./includes/js/deliverPayload.js"></script>
+    <script src="./includes/js/payloadsList.js"></script>
+    <script src="./includes/js/design.js"></script>
+    <script src="./includes/js/language.js"></script>
+    <script src="./includes/js/autoJbRetry.js"></script>
+    <script src="./includes/js/events.js"></script>
+    <script src="./includes/js/payloadsHandler.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.abortLoading) return;
+        if (typeof loadSettings === 'function') {
+          loadSettings();
+        }
+        var firstTab = document.getElementById('tools-tab');
+        if (firstTab) switchSimpleTab('tools', firstTab);
+      });
+    </script>
+  </body>
+</html>
