@@ -1,0 +1,158 @@
+/* Wobkot - simple lightweight theme for PS4 browser */
+* { box-sizing: border-box; }
+html, body { min-height: 100%; background: #101722; }
+body {
+  margin: 0;
+  padding: 14px;
+  color: #e8edf5;
+  background: #101722;
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.45;
+}
+button, input, select { font: inherit; }
+.hidden { display: none !important; }
+.mainContainer { width: 100%; max-width: 980px; margin: 0 auto; }
+.box {
+  width: 100%; max-width: 960px; margin: 0 auto; padding: 20px;
+  background: #192536; border: 1px solid #2d4058; border-radius: 12px;
+}
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+}
+.title { margin: 0; color: #f5f7fb; font-size: 26px; font-weight: 700; }
+.status { color: #aab8ca; font-size: 13px; }
+#state {
+  padding: 5px 10px; color: #c9dcff; background: #243b59;
+  border: 1px solid #3b5d85; border-radius: 7px;
+}
+.info {
+  margin: 0 0 16px; padding: 10px 12px; color: #bdc9d8;
+  background: #131e2c; border: 1px solid #2a3b51; border-radius: 8px;
+  font-size: 13px;
+}
+.actions {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 9px; margin: 16px 0;
+}
+button {
+  min-height: 40px; padding: 9px 14px; color: #e7edf6;
+  background: #293b52; border: 1px solid #405773;
+  border-radius: 7px; font-size: 14px; cursor: pointer;
+}
+button:hover:not(:disabled), button:focus {
+  color: #fff; background: #354e6d; border-color: #79a9e8;
+}
+button:focus, input:focus, select:focus { outline: 2px solid #78aef5; outline-offset: 2px; }
+button:active:not(:disabled) { background: #20334a; }
+#pslogo:active:not(:disabled) { background: #285fb4; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+#pslogo, .btn-primary {
+  color: #fff; background: #326bd1; border-color: #4a83e5;
+}
+/* Main start area: centered start button, secondary controls below */
+#choosejb-initial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 20px 16px;
+  background: #152235;
+  border: 1px solid #2d4562;
+  border-radius: 12px;
+}
+#pslogo {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 340px;
+  min-width: 0;
+  min-height: 82px;
+  margin: 0 auto 8px;
+  padding: 17px 28px;
+  color: #fff;
+  background: #3478df;
+  border: 1px solid #6a9dec;
+  border-radius: 10px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+#pslogo:hover, #pslogo:focus, .btn-primary:hover:not(:disabled) {
+  background: #3d79df;
+  border-color: #91b8f3;
+}
+.btn-danger { color: #fff; background: #a93649; border-color: #c34b60; }
+label.chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 38px; padding: 7px 11px; color: #d6e0ed;
+  background: #22334a; border: 1px solid #3a506c; border-radius: 7px;
+  cursor: pointer; font-size: 13px;
+}
+input[type="radio"], input[type="checkbox"] { accent-color: #5c94ec; }
+.drawer { margin-top: 18px; padding-top: 16px; border-top: 1px solid #2c3e54; }
+.tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+.tabs button { flex: 1 1 125px; min-height: 44px; }
+.tabs button.active { color: #fff; background: #326bd1; border-color: #4a83e5; }
+.payload-card {
+  margin: 7px 0; background: #1d2c40;
+  border: 1px solid #304760; border-radius: 8px;
+}
+.payloadContainer {
+  width: 100%; min-height: 58px; padding: 12px 14px;
+  color: #e8edf5; background: #1d2c40; border: 1px solid #304760;
+  border-radius: 8px; text-align: inherit;
+}
+.payloadContainer:hover, .payloadContainer:focus { background: #293e58; border-color: #79a9e8; }
+.payloadContainer p { margin: 5px 0; line-height: 1.45; }
+#DebugConsole {
+  min-height: 110px; max-height: 210px; overflow: auto; padding: 11px;
+  color: #c7d3e2; background: #0c121b;
+  border: 1px solid #29394d; border-radius: 8px;
+}
+#console {
+  margin: 0; color: #c7d3e2; font-family: Consolas, "Courier New", monospace;
+  font-size: 12px; line-height: 1.5; direction: ltr; text-align: left;
+  white-space: pre-wrap; word-break: break-word;
+}
+.popup-overlay {
+  position: fixed; z-index: 1000; inset: 0; display: flex;
+  align-items: center; justify-content: center; padding: 12px;
+  background: rgba(0, 0, 0, .78);
+}
+.popup-card {
+  width: 100%; max-width: 540px; max-height: 90vh; overflow: auto;
+  padding: 18px; color: #e8edf5; background: #192536;
+  border: 1px solid #405773; border-radius: 10px;
+}
+.popup-card h2 { margin: 0 0 12px; color: #f5f7fb; font-size: 19px; }
+.popup-card h3 { margin: 14px 0 8px; color: #b8cbea; font-size: 14px; }
+.group-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+.group-wrap label {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 8px 10px; color: #d6e0ed; background: #22334a;
+  border: 1px solid #3a506c; border-radius: 7px; font-size: 12px;
+}
+.group-wrap label p, .group-wrap label pre { margin: 0; font-family: inherit; }
+.group-wrap label pre { color: #9fc2f5; }
+input[type="text"], select, input[type="file"] {
+  max-width: 100%; min-height: 38px; padding: 8px 10px;
+  color: #e8edf5; background: #101a27; border: 1px solid #405773;
+  border-radius: 7px; font-size: 13px;
+}
+input::placeholder { color: #91a0b4; }
+select { cursor: pointer; }
+input[type="file"] { padding: 5px; }
+@media (max-width: 600px) {
+  body { padding: 8px; }
+  .box { padding: 13px; }
+  .title { font-size: 22px; }
+  .actions { gap: 7px; }
+  .actions button { flex: 1 1 auto; }
+  #pslogo { flex: 0 0 100%; width: 100%; max-width: 340px; min-width: 0; }
+  label.chip { flex: 1 1 auto; }
+  .popup-card { padding: 14px; }
+  .tabs button { flex: 1 1 42%; }
+}
